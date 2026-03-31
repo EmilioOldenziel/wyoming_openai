@@ -18,6 +18,8 @@ services:
       TTS_MODELS: "kokoro"
       TTS_BACKEND: "KOKORO_FASTAPI"
       TTS_SPEED: "1.0"
+    networks:
+      - wyoming
     depends_on:
       vllm-stt:
         condition: service_healthy
@@ -28,12 +30,12 @@ services:
     image: vllm/vllm-openai:nightly
     container_name: vllm-stt
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     environment:
       VLLM_LOGGING_LEVEL: INFO
       HF_TOKEN: ${HUGGING_FACE_HUB_TOKEN}
       MAX_JOBS: "4"
+    networks:
+      - wyoming
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -65,14 +67,17 @@ services:
     image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
     container_name: kokoro
     restart: unless-stopped
-    ports:
-      - "8880:8880"
+    networks:
+      - wyoming
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8880/v1/test"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
+
+networks:
+  wyoming:
 
 volumes:
   huggingface-hub:
